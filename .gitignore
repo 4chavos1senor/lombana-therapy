@@ -163,3 +163,4 @@ respaldos/
 # ==========================================
 # Configuración PUBLICABLE necesaria para GitHub Pages (sin secretos)
 !/js/config.js
+gitleaks-report.json

@@ -1,0 +1,7 @@
+# Controles de seguridad de la Unidad 5
+
+- Dependabot: la configuración semanal se hace efectiva al llegar a la rama predeterminada. Las alertas, actualizaciones de seguridad y protección de push se verifican en Settings > Advanced Security. No se fusionan actualizaciones automáticamente.
+- Hook local: ejecutar `sh scripts/instalar-hook-gitleaks.sh` con Git Bash o sh. Requiere Docker activo. Si ya existe un hook o una configuración personalizada, no se sobrescribe. El hook revisa únicamente cambios staged y oculta valores. No distribuir reportes de secretos.
+- Imagen optimizada: probar sin modificar los servicios habituales: `docker build -f Dockerfile.optimizado -t lombana-therapy-u5:slim .`. La configuración Compose alternativa es optativa: `docker compose -f docker-compose.yml -f docker-compose.optimizado.yml up -d --build`. Este último comando recrea el backend del proyecto Compose seleccionado; usar solo en un entorno de prueba autorizado. Conservar los volúmenes. Repetir Trivy y pruebas de salud tras cambios de imagen.
+- Los resultados originales de 105 pruebas y 26 a 0 hallazgos altos/críticos corresponden a las imágenes auditadas el 3 de diciembre de 2026. No garantizan los resultados de futuras compilaciones.
+- No se cambia MFA, RLS, autenticación, sesiones, citas o pagos. La activación de MFA requiere pruebas separadas de enrolamiento, recuperación y controles de servidor.

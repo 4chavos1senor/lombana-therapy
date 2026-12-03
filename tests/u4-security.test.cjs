@@ -100,14 +100,17 @@ test('MFA pide challenge y verify antes de confirmar', async () => {
   assert.equal(llamadas.verify[0].code, '123456');
 });
 
-test('CAPTCHA y MFA apagados; Session Timeout habilitado a los 30 segundos', () => {
+test('CAPTCHA activo, MFA apagado; Session Timeout habilitado a los 30 segundos', () => {
   const source = leer('js/config.js');
   const window = {};
   vm.runInNewContext(source, { window });
-  assert.equal(window.LOMBANA_CONFIG.security.captchaEnabled, false);
+  assert.equal(window.LOMBANA_CONFIG.security.captchaEnabled, true);
   assert.equal(window.LOMBANA_CONFIG.security.mfaEnabled, false);
   assert.equal(window.LOMBANA_CONFIG.security.sessionTimeoutEnabled, true);
-  assert.equal(window.LOMBANA_CONFIG.security.turnstileSiteKey, '');
+  assert.match(
+  window.LOMBANA_CONFIG.security.turnstileSiteKey,
+  /^0x[A-Za-z0-9_-]+$/
+);
 });
 
 test('Los scripts de inactividad se cargan después del cliente Supabase', () => {

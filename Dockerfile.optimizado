@@ -1,0 +1,40 @@
+
+# LOMBANA THERAPY
+# Unidad 5 - Imagen optimizada de seguridad
+
+# ETAPA 1: Instalacion de dependencias
+FROM node:24-alpine AS builder
+
+WORKDIR /app
+
+COPY package*.json ./
+
+RUN npm ci --omit=dev
+
+COPY . .
+
+# ETAPA 2: Entorno de ejecucion ligero
+FROM alpine:3.24
+
+# Actualizar paquetes del sistema operativo
+RUN apk upgrade --no-cache && \
+    apk add --no-cache libstdc++ libatomic ca-certificates
+
+# Crear usuario sin privilegios administrativos
+RUN addgroup -g 1000 node && \
+    adduser -D -u 1000 -G node node
+
+# Copiar Node.js sin npm ni Yarn
+COPY --from=builder /usr/local/bin/node /usr/local/bin/node
+
+WORKDIR /app
+
+# Copiar la aplicacion y sus dependencias
+COPY --from=builder /app /app
+
+EXPOSE 3000
+
+USER node
+
+# Ejecutar directamente el servidor
+CMD ["node", "server.cjs"]
