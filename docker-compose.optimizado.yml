@@ -1,0 +1,6 @@
+# Uso optativo: docker compose -f docker-compose.yml -f docker-compose.optimizado.yml up -d --build
+# No cambia el Dockerfile por defecto ni los datos de PostgreSQL.
+services:
+  backend:
+    build:
+      dockerfile: Dockerfile.optimizado
