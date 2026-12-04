@@ -1,0 +1,53 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+const source=fs.readFileSync(path.join(__dirname,'../js/terapias.js'),'utf8');
+function setup(base, baseURI='https://example.test/lombana-therapy/'){
+  const document={baseURI,addEventListener(){}};
+  const window={LT_IMAGENES_API:base};
+  const ctx=vm.createContext({document,window,URL});
+  vm.runInContext(source,ctx);
+  return ctx;
+}
+function img(src){return {src,alt:'Servicio',dataset:{},onerror(){}};}
+const therapy={slug:'masaje-relajante'};
+const original='assets/img/masaje-relajante.jpg';
+test('sin configuración, mantener el JPG original',()=>{
+  const c=setup(undefined),i=img(original);
+  c.prepararImagenOptimizada(i,therapy,640);
+  assert.equal(i.src,original);
+  assert.equal(i.dataset.ltImagenOriginal,undefined);
+});
+test('endpoint HTTPS, variantes y respaldo en dos niveles',()=>{
+  const c=setup('https://api.example.test/api/imagenes/'),i=img(original);
+  c.prepararImagenOptimizada(i,therapy,640);
+  assert.equal(i.src,'https://api.example.test/api/imagenes/masaje-relajante?ancho=640');
+  assert.equal(i.dataset.ltImagenOriginal,original);
+  c.imagenFallback(i);
+  assert.equal(i.src,original);
+  assert.equal(i.alt,'Servicio');
+  assert.equal(i.dataset.ltImagenOriginal,undefined);
+  c.imagenFallback(i);
+  assert.equal(i.src,'https://example.test/lombana-therapy/assets/img/terapia-default.jpg');
+  const d=img(original);
+  c.prepararImagenOptimizada(d,therapy,960);
+  assert.match(d.src,/ancho=960$/);
+});
+test('conservar URL personalizada y rechazar endpoint inseguro',()=>{
+  const c=setup('https://api.example.test/api/imagenes'),url='https://storage.example.test/personalizada.jpg',i=img(url);
+  c.prepararImagenOptimizada(i,{...therapy,imagen_url:url},640);
+  assert.equal(i.src,url);
+  for(const base of ['http://api.example.test/api/imagenes','javascript:alert(1)','https://user:pass@api.example.test/api/imagenes','https://api.example.test/api/imagenes?token=x']){
+    const ctx=setup(base),j=img(original);
+    ctx.prepararImagenOptimizada(j,therapy,640);
+    assert.equal(j.src,original);
+  }
+});
+test('imagen de referencia y backend local',()=>{
+  const c=setup('/api/imagenes','http://localhost:3000/'),i=img('assets/img/terapia-default.jpg');
+  c.prepararImagenOptimizada(i,{slug:'desconocida'},640);
+  assert.equal(i.src,'http://localhost:3000/api/imagenes/terapia-default?ancho=640');
+});
