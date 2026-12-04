@@ -1,0 +1,54 @@
+name: WebP estaticas
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/webp-estaticas.yml'
+      - 'scripts/generar-imagenes.py'
+      - 'scripts/imagenes-catalogo.json'
+      - 'assets/img/**'
+      - 'js/terapias.js'
+      - 'tests/catalogo-imagenes.test.cjs'
+permissions:
+  contents: read
+jobs:
+  generar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test tests/catalogo-imagenes.test.cjs
+      - name: Generar con Pillow del sistema
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-pil
+          /usr/bin/python3 scripts/generar-imagenes.py
+      - name: Verificar catálogo completo
+        run: |
+          /usr/bin/python3 - <<'PY'
+          import json
+          from pathlib import Path
+          from PIL import Image
+          c=json.loads(Path('scripts/imagenes-catalogo.json').read_text())
+          expected={f"{s}-{w}.webp" for s in c["slugs"] for w in c["anchos"]}
+          root=Path('assets/optimized')
+          assert {p.name for p in root.glob('*.webp')} == expected
+          for s in c["slugs"]:
+              for w in c["anchos"]:
+                  with Image.open(root/f"{s}-{w}.webp") as im:
+                      assert im.format == "WEBP" and 0 < im.width <= w
+                      im.load()
+          print(f"{len(expected)} variantes verificadas")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: webp-catalogo
+          path: assets/optimized/*.webp
+          if-no-files-found: error
+          retention-days: 7
