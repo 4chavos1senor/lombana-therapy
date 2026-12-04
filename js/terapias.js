@@ -113,7 +113,38 @@ function obtenerImagenTerapia(terapia) {
   Si una imagen falla, utiliza la imagen
   predeterminada.
 */
+// Solo optimizar imágenes locales conocidas; conservar URLs personalizadas.
+function prepararImagenOptimizada(img, terapia, ancho) {
+  const original = obtenerImagenTerapia(terapia);
+  const slug = obtenerSlug(terapia);
+  const local = Object.prototype.hasOwnProperty.call(IMAGENES_TERAPIAS, slug)
+    ? IMAGENES_TERAPIAS[slug] : IMAGEN_DEFAULT;
+  if (original !== local) return;
+  // El despliegue puede declarar un endpoint HTTPS (o ruta del backend local).
+  const base = typeof window.LT_IMAGENES_API === "string"
+    ? window.LT_IMAGENES_API : "";
+  if (!base) return;
+  let endpoint;
+  try {
+    endpoint = new URL(base, document.baseURI);
+    if (endpoint.protocol !== "https:" &&
+        !(endpoint.protocol === "http:" && ["localhost", "127.0.0.1"].includes(endpoint.hostname))) return;
+    if (endpoint.username || endpoint.password || endpoint.search || endpoint.hash) return;
+    endpoint.pathname = endpoint.pathname.replace(/\/$/, "") + "/" +
+      (local === IMAGEN_DEFAULT ? "terapia-default" : slug);
+    endpoint.searchParams.set("ancho", String(ancho));
+  } catch (_) { return; }
+  img.dataset.ltImagenOriginal = original;
+  img.src = endpoint.href;
+}
+
 function imagenFallback(img) {
+  if (img.dataset.ltImagenOriginal) {
+    const original = img.dataset.ltImagenOriginal;
+    delete img.dataset.ltImagenOriginal;
+    img.src = original;
+    return;
+  }
 
   img.onerror = null;
 
@@ -342,6 +373,7 @@ async function cargarTerapias() {
         img.addEventListener("error", () => {
           imagenFallback(img);
         });
+        prepararImagenOptimizada(img, terapia, 640);
 
       }
 
@@ -582,6 +614,7 @@ async function cargarDetalleTerapia() {
 
       imagen.src =
         obtenerImagenTerapia(data);
+      prepararImagenOptimizada(imagen, data, 960);
 
     }
 
