@@ -123,7 +123,15 @@ function prepararImagenOptimizada(img, terapia, ancho) {
   // El despliegue puede declarar un endpoint HTTPS (o ruta del backend local).
   const base = typeof window.LT_IMAGENES_API === "string"
     ? window.LT_IMAGENES_API : "";
-  if (!base) return;
+  if (!base) {
+    // Activación explícita, solo después de publicar las variantes estáticas.
+    if (window.LT_IMAGENES_ESTATICAS !== true) return;
+    if (![320, 640, 960].includes(ancho)) return;
+    img.dataset.ltImagenOriginal = original;
+    img.src = "assets/optimized/" +
+      (local === IMAGEN_DEFAULT ? "terapia-default" : slug) + "-" + ancho + ".webp";
+    return;
+  }
   let endpoint;
   try {
     endpoint = new URL(base, document.baseURI);
