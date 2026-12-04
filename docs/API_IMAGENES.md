@@ -17,3 +17,7 @@ El generador Python/Pillow procesa los JPG existentes únicamente en una etapa d
 Para activar en un Compose de prueba: `docker compose -f docker-compose.yml -f docker-compose.imagenes.yml up -d --build`. Este comando recrea el backend del proyecto seleccionado. No ejecutar en un entorno con reservas reales sin revisión. Repetir Trivy sobre la nueva imagen.
 
 GitHub Pages es alojamiento estático: no ejecuta esta API Node. La web pública conserva el catálogo y sus imágenes actuales; no se cambian los URLs provenientes de Supabase. Para que el sitio público utilice la API hace falta desplegar un backend HTTPS y autorizar su origen, o publicar las variantes estáticas con un proceso de despliegue separado. No se necesita un proveedor comercial ni una clave de imágenes para la prueba local.
+
+## Conexión opcional del catálogo
+
+Antes de cargar `js/terapias.js`, la configuración pública del frontend puede establecer `window.LT_IMAGENES_API = 'https://backend.example/api/imagenes'` (sustituir por el endpoint desplegado y verificado). Para pruebas locales se acepta HTTP únicamente en localhost o 127.0.0.1. Sin configuración, el catálogo mantiene las imágenes originales. Se optimizan únicamente las rutas locales conocidas; las URL personalizadas de Supabase se conservan. Si falla WebP se reintenta la imagen original, y si esta falla se usa la imagen de referencia. No incluir tokens ni secretos en esta variable.
