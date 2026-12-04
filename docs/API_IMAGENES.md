@@ -21,3 +21,7 @@ GitHub Pages es alojamiento estático: no ejecuta esta API Node. La web pública
 ## Conexión opcional del catálogo
 
 Antes de cargar `js/terapias.js`, la configuración pública del frontend puede establecer `window.LT_IMAGENES_API = 'https://backend.example/api/imagenes'` (sustituir por el endpoint desplegado y verificado). Para pruebas locales se acepta HTTP únicamente en localhost o 127.0.0.1. Sin configuración, el catálogo mantiene las imágenes originales. Se optimizan únicamente las rutas locales conocidas; las URL personalizadas de Supabase se conservan. Si falla WebP se reintenta la imagen original, y si esta falla se usa la imagen de referencia. No incluir tokens ni secretos en esta variable.
+
+## Alternativa estática para GitHub Pages
+
+El workflow **WebP estaticas** genera y comprueba las 27 variantes y ofrece el artefacto `webp-catalogo`. No cambia la configuración de Pages ni escribe en main. Descargar el artefacto de una ejecución exitosa, extraer los WebP en `assets/optimized/` y añadir únicamente esos archivos con `git add -f assets/optimized/*.webp` en una rama nueva. Revisar el diff y publicar mediante PR. Una vez comprobado que los archivos están disponibles públicamente, establecer `window.LT_IMAGENES_ESTATICAS = true;` en la configuración pública antes de cargar terapias.js (mantener esta configuración si se regenera config.js). La API HTTPS, si se configura, tiene prioridad. El modo estático no es una API REST; los originales se conservan como respaldo.
