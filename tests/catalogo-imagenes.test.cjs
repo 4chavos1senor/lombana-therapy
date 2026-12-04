@@ -51,3 +51,18 @@ test('imagen de referencia y backend local',()=>{
   c.prepararImagenOptimizada(i,{slug:'desconocida'},640);
   assert.equal(i.src,'http://localhost:3000/api/imagenes/terapia-default?ancho=640');
 });
+
+test('WebP estático opcional, respaldo y prioridad de API',()=>{
+  const c=setup(undefined),i=img(original);
+  c.window.LT_IMAGENES_ESTATICAS=true;
+  c.prepararImagenOptimizada(i,therapy,640);
+  assert.equal(i.src,'assets/optimized/masaje-relajante-640.webp');
+  c.imagenFallback(i);
+  assert.equal(i.src,original);
+  const j=img('https://storage.example.test/custom.jpg');
+  c.prepararImagenOptimizada(j,{...therapy,imagen_url:j.src},640);
+  assert.equal(j.src,'https://storage.example.test/custom.jpg');
+  c.window.LT_IMAGENES_API='https://api.example.test/api/imagenes';
+  c.prepararImagenOptimizada(i,therapy,960);
+  assert.equal(i.src,'https://api.example.test/api/imagenes/masaje-relajante?ancho=960');
+});
