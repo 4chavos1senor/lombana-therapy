@@ -1,6 +1,6 @@
 
 # Imagen base de Node.js 24
-FROM node:24-alpine
+FROM node:25-alpine
 
 # Directorio de trabajo dentro del contenedor
 WORKDIR /app
