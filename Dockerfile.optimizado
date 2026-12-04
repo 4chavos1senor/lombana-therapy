@@ -3,7 +3,7 @@
 # Unidad 5 - Imagen optimizada de seguridad
 
 # ETAPA 1: Instalacion de dependencias
-FROM node:24-alpine AS builder
+FROM node:25-alpine AS builder
 
 WORKDIR /app
 
