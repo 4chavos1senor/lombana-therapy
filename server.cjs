@@ -9,6 +9,7 @@ const { performance } = require('node:perf_hooks');
 const { readEnvironment } = require('./scripts/env.cjs');
 const { handleSwaggerDocs } = require('./scripts/swagger-docs.cjs');
 const { consultarSaludPostgres } = require('./scripts/postgresql.cjs');
+const { crearApiImagenes } = require('./scripts/imagenes.cjs');
 const ROOT = __dirname;
 const TYPES = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.png':'image/png', '.jpg':'image/jpeg', '.jpeg':'image/jpeg', '.webp':'image/webp', '.svg':'image/svg+xml', '.ico':'image/x-icon' };
 const BAD_ID = /^[a-z0-9][a-z0-9-]{0,99}$/i;
@@ -93,8 +94,10 @@ function createApp(cfg, injectedFetch = fetch) {
   function bearer(req) {const b=req.headers.authorization||'';if(!/^Bearer [A-Za-z0-9._~+/-]{20,4096}={0,2}$/.test(b)) throw HttpError(401,'NO_AUTENTICADO','Se requiere un token de sesión');return b;}
   async function getUser(req) { const b=bearer(req);let user;try{user=await upstream('/auth/v1/user',{headers:{...keyHeaders,authorization:b}});}catch(e){ if(e.status===502 || e.status===503)throw e;throw HttpError(401,'NO_AUTENTICADO','Sesión inválida o expirada');}if(!user?.id)throw HttpError(401,'NO_AUTENTICADO','Sesión inválida');return {id:user.id,authorization:b}; }
   function restHeaders(auth, write=false) { return {...keyHeaders,authorization:auth||`Bearer ${cfg.SUPABASE_PUBLISHABLE_KEY}`,...(write?{'Content-Type':'application/json','Prefer':'return=representation'}:{})}; }
+  const responderImagen = crearApiImagenes(ROOT);
   async function handleApi(req,res,url) {
     const p=url.pathname;
+    if (p === '/api/imagenes' || p.startsWith('/api/imagenes/')) { await responderImagen(req,res,url); return; }
     if(p==='/api/salud' && req.method==='GET'){sendJson(res,200,{ok:true,data:{servicio:'Lombana Therapy',estado:'activo'}});return;}
     // Estado de PostgreSQL local (solo lectura).
     // No consulta ni modifica los datos de Supabase.

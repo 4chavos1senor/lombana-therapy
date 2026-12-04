@@ -1,0 +1,5 @@
+# Usar solo cuando se quiera habilitar el backend con variantes WebP.
+services:
+  backend:
+    build:
+      dockerfile: Dockerfile.imagenes

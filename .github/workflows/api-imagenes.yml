@@ -1,0 +1,48 @@
+name: API de imagenes
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'Dockerfile.imagenes*'
+      - 'docker-compose.imagenes.yml'
+      - 'scripts/imagenes*'
+      - 'scripts/generar-imagenes.py'
+      - 'assets/img/**'
+      - 'tests/imagenes-api.test.cjs'
+      - 'server.cjs'
+      - 'openapi.yaml'
+      - '.github/workflows/api-imagenes.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  imagenes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts
+      - run: node --test tests/imagenes-api.test.cjs
+      - name: Construir variantes WebP
+        run: docker build -f Dockerfile.imagenes -t lombana-imagenes:ci .
+      - name: Validar imagen en red aislada
+        run: |
+          docker run -d --name lt-img-ci --network none -e SUPABASE_URL=https://ejemplo.supabase.co -e SUPABASE_PUBLISHABLE_KEY=sb_publishable_solo_para_pruebas -e ALLOWED_ORIGIN=http://localhost:3000 lombana-imagenes:ci
+          for i in $(seq 1 20); do
+            if docker exec lt-img-ci node -e "fetch('http://127.0.0.1:3000/api/salud').then(r=>{if(r.status!==200)process.exitCode=1}).catch(()=>process.exitCode=1)"; then break; fi
+            sleep 1
+          done
+          docker exec lt-img-ci node -e "const c=require('./scripts/imagenes-catalogo.json'); (async()=>{for(const s of c.slugs)for(const w of c.anchos){const r=await fetch('http://127.0.0.1:3000/api/imagenes/'+s+'?ancho='+w);const b=Buffer.from(await r.arrayBuffer());if(r.status!==200||r.headers.get('content-type')!=='image/webp'||b.toString('ascii',0,4)!=='RIFF'||b.toString('ascii',8,12)!=='WEBP')throw Error(s+' '+w);console.log(s,w,b.length)}})().catch(e=>{console.error(e);process.exitCode=1})"
+      - name: Auditar imagen con Trivy (altas y criticas)
+        run: |
+          docker save -o "$RUNNER_TEMP/lombana-imagenes.tar" lombana-imagenes:ci
+          docker run --rm -v "$RUNNER_TEMP:/scan:ro" aquasec/trivy:latest image --input /scan/lombana-imagenes.tar --scanners vuln --severity HIGH,CRITICAL --exit-code 1
+      - if: always()
+        run: docker rm -f lt-img-ci || true

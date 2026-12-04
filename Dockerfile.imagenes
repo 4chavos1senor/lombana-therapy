@@ -1,0 +1,24 @@
+# Optativo: imagen con variantes WebP precompiladas (no requiere Pillow en ejecución).
+FROM alpine:3.24 AS imagenes
+RUN apk add --no-cache python3 py3-pillow
+WORKDIR /src
+COPY scripts/generar-imagenes.py scripts/imagenes-catalogo.json ./scripts/
+COPY assets/img/ ./assets/img/
+RUN python3 scripts/generar-imagenes.py
+
+FROM node:24-alpine AS builder
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+
+FROM alpine:3.24
+RUN apk upgrade --no-cache && apk add --no-cache libstdc++ libatomic ca-certificates
+RUN addgroup -g 1000 node && adduser -D -u 1000 -G node node
+COPY --from=builder /usr/local/bin/node /usr/local/bin/node
+WORKDIR /app
+COPY --from=builder /app /app
+COPY --from=imagenes /src/assets/optimized /app/assets/optimized
+EXPOSE 3000
+USER node
+CMD ["node", "server.cjs"]

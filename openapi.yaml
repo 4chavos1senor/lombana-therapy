@@ -21,6 +21,44 @@ tags:
 
 paths:
 
+  /api/imagenes/{slug}:
+    get:
+      tags:
+        - Imagenes
+      summary: Obtener una variante WebP del catálogo
+      description: Solo imágenes públicas locales; no acepta URLs externas.
+      operationId: obtenerImagenOptimizada
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [masaje-relajante, drenaje-linfatico, masaje-terapeutico, quiromasaje, reflexologia, ventosas, ajustes-quiropracticos, aromaterapia, terapia-default]
+        - name: ancho
+          in: query
+          schema:
+            type: integer
+            enum: [320, 640, 960]
+            default: 640
+          description: Ancho máximo en píxeles, sin ampliar el original.
+      responses:
+        "200":
+          description: Imagen WebP
+          content:
+            image/webp:
+              schema:
+                type: string
+                format: binary
+        "304":
+          description: Variante en caché sin cambios
+        "400":
+          description: Parámetro inválido
+        "404":
+          description: Imagen desconocida
+        "503":
+          description: Variantes todavía no generadas
+
   /api/salud:
     get:
       tags:
