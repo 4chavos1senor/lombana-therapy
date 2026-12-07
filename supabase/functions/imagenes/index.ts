@@ -47,4 +47,4 @@ export async function handle(req:Request, upstream:typeof fetch = fetch):Promise
     return new Response(method==="HEAD"?null:data,{status:200,headers:{...headers,"Content-Length":String(length)}});
   } catch {return fail(503,"IMAGEN_NO_DISPONIBLE",method);}
 }
-if(import.meta.main) Deno.serve(handle);
+if(import.meta.main) Deno.serve((req) => handle(req));
