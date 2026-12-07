@@ -3,7 +3,7 @@ BEGIN;
 CREATE TABLE public.lt_visitas_diarias (
   dia date NOT NULL,
   evento text NOT NULL CHECK (evento IN ('inicio','catalogo','abrir_catalogo')),
-  total integer NOT NULL CHECK (total BETWEEN 1 AND 5000),
+  total integer NOT NULL CHECK (total BETWEEN 1 AND 1000),
   PRIMARY KEY (dia,evento)
 );
 ALTER TABLE public.lt_visitas_diarias ENABLE ROW LEVEL SECURITY;
@@ -21,7 +21,7 @@ BEGIN
   END IF;
   INSERT INTO public.lt_visitas_diarias AS v(dia,evento,total)
     VALUES ((now() AT TIME ZONE 'America/Mexico_City')::date,p_evento,1)
-    ON CONFLICT (dia,evento) DO UPDATE SET total=v.total+1 WHERE v.total<5000;
+    ON CONFLICT (dia,evento) DO UPDATE SET total=v.total+1 WHERE v.total<1000;
   RETURN FOUND;
 END;
 $$;
