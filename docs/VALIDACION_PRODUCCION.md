@@ -33,3 +33,14 @@ Solo enlaces limpios y campañas cerradas: ?utm_source=whatsapp&utm_medium=refer
 
 ### Corrección del destino GA4 — 7 de diciembre de 2026
 La captura de Flujos de datos del titular muestra un único flujo web visible en la propiedad consultada: 16499022326, ID de medición G-NPQH5V28RH. El código anterior enviaba al ID G-1JMD9PHP6Q (flujo 16498755901), por lo que las respuestas HTTP 204 no acreditaban recepción en el panel actual. Se actualiza solo el destino, sus pruebas y la limpieza de cookies de ambos flujos al revocar el permiso. Se conserva la configuración de consentimiento, páginas permitidas y depuración. No instalar GTM ni crear otro flujo. Confirmar filtro de desarrolladores y privacidad en la propiedad actual, probar una sola vez con ?lt_prueba=1, verificar el ID en Network y comprobar page_view en DebugView. No contabilizar esa prueba como visita externa. No se transfieren datos históricos entre propiedades o flujos; registrar fecha real de inicio de la medición confirmada.
+
+## Preparación de difusión — 7 de diciembre de 2026
+Evidencia aportada por el titular: tres solicitudes collect HTTP 204 al nuevo ID G-NPQH5V28RH, botón Retirar permiso visible y un usuario activo en 30 minutos en el panel de tiempo real (posible prueba interna; no acreditar como visitante externo). Se descartan identificadores adicionales fbclid, igsh e igshid antes de cargar GA4; el resto de parámetros desconocidos siguen excluidos. No se cambia el alcance de medición ni se añaden eventos de pacientes.
+
+### Antes de difundir
+- Confirmar en la propiedad actual el filtro de desarrolladores, medición mejorada desactivada, ausencia de destinos publicitarios, y revisión del aviso de privacidad por el titular. Los filtros no son retroactivos. No contar las pruebas del equipo.
+- Enviar las URL de campaña exactas del apartado anterior, sin lt_prueba. La decisión de aceptar estadísticas es voluntaria. No exigir aceptación ni recargas, registros o citas innecesarias.
+- Guardar capturas fechadas de difusión y de los informes; distinguir las acciones externas consentidas de pruebas técnicas.
+- Fecha de inicio sugerida: 7 de diciembre; corte 20 de diciembre inclusive (14 días), ajustar a la fecha efectiva. Los informes históricos pueden tardar 24–48 horas. No recuperar ficticiamente visitas del 4 de diciembre.
+- En paralelo: inspección de URLs y sitemap en Search Console, Lighthouse móvil y escritorio sin aceptar estadísticas, evidencia TLS. La indexación y el volumen de tráfico no se pueden garantizar. Pago electrónico integral sigue pendiente de ambiente aislado (#34).
+- Para estimar tráfico humano, exportar sesiones por canal, sesiones con interacción, tasa de interacción y dimensiones disponibles; documentar criterios de exclusión y no tratar todos los rebotes como bots. Si faltan datos para una clasificación fiable, declararlo explícitamente.
