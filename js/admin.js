@@ -6,6 +6,10 @@ document.addEventListener('DOMContentLoaded', async function () {
   }
 
   cargarPreciosTerapias();
+  if (typeof cargarEstadisticasVisitas === 'function') {
+    document.getElementById('lt-visitas-refresh')?.addEventListener('click', cargarEstadisticasVisitas);
+    cargarEstadisticasVisitas();
+  }
 });
 async function protegerAdmin() {
   const { data: sessionData } = await supabaseClient.auth.getSession();
