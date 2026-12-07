@@ -1,0 +1,84 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
+const root='https://4chavos1senor.github.io/lombana-therapy/';
+const id='G-1JMD9PHP6Q';
+const key='lt.analytics.consent.v1';
+const source=read('js/analytics.js');
+function element(tag) {
+  return {tag,children:[],listeners:{},textContent:'',hidden:false,
+    setAttribute(){},append(...nodes){this.children.push(...nodes);},
+    appendChild(node){this.children.push(node);},
+    addEventListener(event,callback){this.listeners[event]=callback;}};
+}
+async function setup({href=root,choice,session=null,error=null,gpc=false,referrer='',failStorage=false}={}) {
+  const storage=new Map(choice?[[key,JSON.stringify({choice,until:Date.now()+100000})]]:[]);
+  const document={head:element('head'),body:element('body'),createElement:element,referrer,cookie:''};
+  let reloads=0,authChange;
+  const window={location:{href,hostname:new URL(href).hostname,reload(){reloads++;}},addEventListener(){}};
+  const localStorage={getItem:k=>storage.get(k),setItem(k,v){if(failStorage)throw Error('storage');storage.set(k,v);}};
+  const supabaseClient={auth:{getSession:async()=>({data:{session},error}),onAuthStateChange(fn){authChange=fn;}}};
+  vm.runInNewContext(source,{URL,window,document,navigator:{globalPrivacyControl:gpc},localStorage,supabaseClient,Date});
+  await new Promise(resolve=>setImmediate(resolve));
+  const buttons=()=>document.body.children[0]?.children.filter(x=>x.tag==='button')||[];
+  return {window,document,storage,buttons,authChange,get reloads(){return reloads;}};
+}
+const commands=c=>Array.from(c.window.dataLayer||[],a=>Array.from(a));
+test('no carga ni hace solicitudes antes de aceptar; rechazo sin etiquetas',async()=>{
+ const c=await setup();
+ assert.equal(c.document.head.children.length,0);
+ c.buttons()[1].listeners.click();
+ assert.equal(c.document.head.children.length,0);
+ assert.equal(JSON.parse(c.storage.get(key)).choice,'no');
+});
+test('aceptación carga una etiqueta, sin publicidad ni eventos de formularios',async()=>{
+ const c=await setup({referrer:'https://www.google.com/search?q=informacion-privada'});
+ c.buttons()[0].listeners.click();
+ assert.equal(c.document.head.children.length,1);
+ assert.equal(c.document.head.children[0].src,'https://www.googletagmanager.com/gtag/js?id='+id);
+ assert.equal(c.document.head.children[0].referrerPolicy,'no-referrer');
+ const cfg=commands(c).find(a=>a[0]==='config')[2];
+ assert.equal(cfg.send_page_view,false);
+ assert.equal(cfg.allow_google_signals,false);
+ assert.equal(cfg.allow_ad_personalization_signals,false);
+ assert.equal(cfg.page_location,root);
+ assert.equal(cfg.page_referrer,'https://www.google.com/');
+ assert.equal(commands(c).filter(a=>a[0]==='event').length,1);
+ assert.equal(commands(c).find(a=>a[0]==='event')[1],'page_view');
+ c.buttons()[1].listeners.click();
+ assert.equal(c.window['ga-disable-'+id],true);
+ assert.equal(JSON.parse(c.storage.get(key)).choice,'no');
+ assert.equal(c.reloads,1);
+});
+test('consentimiento previo, sesión privada, errores y GPC',async()=>{
+ assert.equal((await setup({choice:'yes'})).document.head.children.length,1);
+ for(const opts of [{session:{user:{id:'test'}}},{error:{}},{gpc:true},{href:root+'agendar.html'},{href:root+'terapia-detalle.html'},{href:root+'?email=privado'},{href:root+'#token'},{href:'https://example.test/lombana-therapy/'}]){
+   const c=await setup({choice:'yes',...opts});
+   assert.equal(c.document.head.children.length,0,JSON.stringify(opts));
+ }
+ const c=await setup({choice:'yes'});c.authChange('SIGNED_IN',{user:{id:'test'}});
+ assert.equal(c.window['ga-disable-'+id],true);
+});
+test('campañas cerradas, modo prueba y almacenamiento no disponible',async()=>{
+ const c=await setup({choice:'yes',href:root+'?utm_source=whatsapp&utm_medium=referral&utm_campaign=validacion_u4'});
+ const cfg=commands(c).find(a=>a[0]==='config')[2];
+ assert.equal(cfg.campaign_source,'whatsapp');
+ assert.equal(cfg.page_location,root);
+ assert.equal((await setup({choice:'yes',href:root+'?utm_source=privado&utm_medium=referral&utm_campaign=validacion_u4'})).document.head.children.length,0);
+ const d=await setup({choice:'yes',href:root+'?lt_prueba=1'});
+ assert.equal(commands(d).find(a=>a[0]==='event')[2].debug_mode,true);
+ const e=await setup({failStorage:true});e.buttons()[0].listeners.click();assert.equal(e.document.head.children.length,0);
+});
+test('etiqueta exclusiva de inicio y catálogo, después de Supabase',()=>{
+ for(const file of fs.readdirSync(path.join(__dirname,'..')).filter(f=>f.endsWith('.html'))){
+   const h=read(file);
+   if(['index.html','terapias.html'].includes(file)){
+     assert.ok(h.includes('src="js/analytics.js"'));
+     assert.ok(h.indexOf('src="js/analytics.js"')>h.indexOf('src="js/supabase.js"'));
+   }else assert.doesNotMatch(h,/js\/analytics\.js/,file);
+ }
+});
