@@ -36,6 +36,7 @@ async function cargarEstadisticasVisitas(){
       body.appendChild(tr);views+=sum;opens+=counts.abrir_catalogo;
     }
     total.textContent=String(views);clicks.textContent=String(opens);
-    status.textContent=data.length?"Totales registrados del "+start+" al "+today+".":"No hay conteos registrados para los últimos 14 días.";
+    const saturated=data.some(r=>Number(r.total)>=1000);
+    status.textContent=data.length?"Totales registrados del "+start+" al "+today+"."+(saturated?" Hay días con tope alcanzado; son conteos incompletos.":""):"No hay conteos registrados para los últimos 14 días."
   }catch{status.textContent="No se pudieron consultar las estadísticas. Verifica la instalación y los permisos.";}
 }
