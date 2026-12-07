@@ -18,7 +18,7 @@ DO $$
 BEGIN
  IF (SELECT total FROM public.lt_visitas_diarias WHERE evento='inicio')<>2 THEN RAISE EXCEPTION 'Conteo incorrecto'; END IF;
  BEGIN PERFORM public.lt_registrar_visita('no-permitido'); RAISE EXCEPTION 'Evento aceptado'; EXCEPTION WHEN SQLSTATE '22023' THEN NULL; END;
- UPDATE public.lt_visitas_diarias SET total=5000 WHERE evento='inicio';
+ UPDATE public.lt_visitas_diarias SET total=1000 WHERE evento='inicio';
  IF public.lt_registrar_visita('inicio') THEN RAISE EXCEPTION 'Tope no respetado'; END IF;
 END $$;
 RESET ROLE;
