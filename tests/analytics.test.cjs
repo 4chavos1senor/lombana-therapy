@@ -82,3 +82,13 @@ test('etiqueta exclusiva de inicio y catálogo, después de Supabase',()=>{
    }else assert.doesNotMatch(h,/js\/analytics\.js/,file);
  }
 });
+
+test('consentimiento reutiliza los colores de accesibilidad para mantener contraste',()=>{
+ const css=read('css/analytics.css');
+ const button=css.match(/\.lt-analytics-consent button\s*\{([^}]+)\}/)[1];
+ assert.match(button,/color:\s*var\(--a-on,/);
+ assert.match(button,/background:\s*var\(--a-button,/);
+ const panel=css.match(/\.lt-analytics-consent\s*\{([^}]+)\}/)[1];
+ assert.match(panel,/color:\s*var\(--a-text,/);
+ assert.match(panel,/background:\s*var\(--a-panel,/);
+});
