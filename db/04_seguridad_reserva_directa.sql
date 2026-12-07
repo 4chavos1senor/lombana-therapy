@@ -35,7 +35,7 @@ BEGIN
   IF NEW.fecha IS NULL OR NEW.hora_inicio IS NULL OR NEW.hora_fin IS NULL
      OR v_dia = 7
      OR EXTRACT(HOUR FROM NEW.hora_inicio) < 9
-     OR EXTRACT(HOUR FROM NEW.hora_inicio) >= CASE WHEN v_dia=6 THEN 15 ELSE 18 END
+     OR EXTRACT(HOUR FROM NEW.hora_inicio) >= (CASE WHEN v_dia=6 THEN 15 ELSE 18 END)
      OR EXTRACT(MINUTE FROM NEW.hora_inicio) <> 0
      OR EXTRACT(SECOND FROM NEW.hora_inicio) <> 0
      OR NEW.hora_fin IS DISTINCT FROM (NEW.hora_inicio + INTERVAL '1 hour')::time
