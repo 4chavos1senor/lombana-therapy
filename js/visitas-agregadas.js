@@ -25,10 +25,10 @@
       credentials:"omit",referrerPolicy:"no-referrer",keepalive:true}).catch(()=>{});
   }
   function notice(){
-    const panel=document.createElement("section");
+    const panel=document.createElement("details");
     panel.className="lt-analytics-consent";
     panel.setAttribute("aria-label","Conteo agregado de visitas");
-    const title=document.createElement("h2");title.textContent="Conteo general de visitas";
+    const title=document.createElement("summary");title.textContent="Preferencias del conteo de visitas";
     const p=document.createElement("p");
     p.textContent="Contamos automáticamente vistas de las páginas informativas y aperturas del catálogo en totales diarios. El contador no guarda identificadores de visitantes, cuentas ni datos de citas. Supabase recibe las solicitudes técnicas. Puedes excluirte del conteo; las estadísticas detalladas de Google siguen siendo opcionales.";
     const button=document.createElement("button");button.type="button";

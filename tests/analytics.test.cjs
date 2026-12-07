@@ -131,3 +131,12 @@ test('difusión social: elimina identificadores de clic antes de cargar etiqueta
  const blocked=await setup({choice:'yes',href:tagged,failHistory:true});
  assert.equal(blocked.document.head.children.length,0);
 });
+
+test('preferencias GA4 plegadas inicialmente; consentimiento previo sigue funcionando',async()=>{
+ const c=await setup({choice:'yes'});
+ const panel=c.document.body.children[0];
+ assert.equal(panel.tag,'details');
+ assert.equal(panel.children[0].tag,'summary');
+ assert.notEqual(panel.open,true);
+ assert.equal(c.document.head.children.length,1);
+});

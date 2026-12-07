@@ -7,7 +7,7 @@ const vm=require('node:vm');
 const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
 const source=read('js/visitas-agregadas.js');
 const root='https://4chavos1senor.github.io/lombana-therapy/';
-function el(){return {children:[],listeners:{},hidden:false,setAttribute(){},append(...n){this.children.push(...n)},appendChild(n){this.children.push(n)},addEventListener(k,f){this.listeners[k]=f}}}
+function el(tag){return {tag,children:[],listeners:{},hidden:false,setAttribute(){},append(...n){this.children.push(...n)},appendChild(n){this.children.push(n)},addEventListener(k,f){this.listeners[k]=f}}}
 async function setup({href=root,choice,session=null,gpc=false,dnt,webdriver=false,visibility='visible',optout=false}={}){
  const storage=new Map();
  if(choice)storage.set('lt.analytics.consent.v1',JSON.stringify({choice,until:Date.now()+100000}));
@@ -56,4 +56,13 @@ test('solo páginas públicas incluyen contador; panel inicia oculto',()=>{
   assert.equal(read(file).includes('js/visitas-agregadas.js'),['index.html','terapias.html'].includes(file),file);
  }
  assert.match(read('admin.html'),/<section id="lt-visitas-panel"[^>]* hidden>/);
+});
+
+test('preferencias del contador plegadas inicialmente, sin detener el conteo',async()=>{
+ const c=await setup();
+ const panel=c.document.body.children[0];
+ assert.equal(panel.tag,'details');
+ assert.equal(panel.children[0].tag,'summary');
+ assert.notEqual(panel.open,true);
+ assert.equal(c.requests.length,1);
 });
