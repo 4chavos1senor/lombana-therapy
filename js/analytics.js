@@ -110,10 +110,10 @@
     refuse.hidden = choice==="no";
   }
   function show() {
-    section = document.createElement("section");
+    section = document.createElement("details");
     section.className = "lt-analytics-consent";
     section.setAttribute("aria-label","Preferencias de estadísticas");
-    const title = document.createElement("h2");title.textContent="Estadísticas opcionales";
+    const title = document.createElement("summary");title.textContent="Privacidad y estadísticas de Google";
     const info = document.createElement("p");
     info.textContent = "Si aceptas, Google Analytics utilizará cookies y datos técnicos de navegación para medir visitas e interacción en estas páginas informativas. No se envían datos de citas, pagos, cuentas ni consultas. Rechazar no afecta el servicio. Puedes retirar tu permiso aquí en cualquier momento.";
     const link = document.createElement("a");link.href="https://policies.google.com/privacy?hl=es";link.textContent="Privacidad de Google";link.rel="noopener noreferrer";link.target="_blank";
