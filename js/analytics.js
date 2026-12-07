@@ -32,6 +32,7 @@
   window[disabled] = true;
   const denied = {analytics_storage:"denied",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied"};
   let loaded = false;
+  let refusedHere = false;
   let allowed = false;
   let section;
   let status;
@@ -57,7 +58,7 @@
     return "";
   }
   function start() {
-    if (!allowed || loaded || read() !== "yes" || navigator.globalPrivacyControl === true) return;
+    if (!allowed || loaded || refusedHere || read() !== "yes" || navigator.globalPrivacyControl === true) return;
     loaded = true;
     window[disabled] = false;
     window.dataLayer = window.dataLayer || [];
@@ -90,7 +91,7 @@
   function render() {
     if (!section) return;
     section.hidden = !allowed;
-    const choice = read();
+    const choice = refusedHere ? "no" : read();
     status.textContent = choice==="yes" ? "Estadísticas opcionales permitidas." : choice==="no" ? "Estadísticas opcionales desactivadas." : "Las estadísticas están desactivadas hasta que las aceptes.";
     accept.hidden = choice==="yes";
     refuse.textContent = choice==="yes" ? "Retirar permiso" : "Rechazar";
@@ -107,8 +108,8 @@
     status=document.createElement("p");status.setAttribute("role","status");
     accept=document.createElement("button");accept.type="button";accept.textContent="Aceptar estadísticas";
     refuse=document.createElement("button");refuse.type="button";refuse.textContent="Rechazar";
-    accept.addEventListener("click",()=>{if(!allowed)return;if(!remember("yes"))return;render();start();});
-    refuse.addEventListener("click",()=>{const wasLoaded=loaded;stop();remember("no");render();if(wasLoaded)window.location.reload();});
+    accept.addEventListener("click",()=>{if(!allowed)return;if(!remember("yes"))return;refusedHere=false;render();if(loaded)window.location.reload();else start();});
+    refuse.addEventListener("click",()=>{const wasLoaded=loaded;refusedHere=true;stop();const saved=remember("no");render();if(wasLoaded && saved)window.location.reload();});
     section.append(title,info,link,status,accept,refuse);
     document.body.appendChild(section);
     render();
