@@ -1,0 +1,25 @@
+.lt-analytics-consent {
+  max-width: 58rem;
+  margin: 1.5rem auto 5rem;
+  padding: 1rem;
+  color: #252525;
+  background: #fff;
+  border: 1px solid #b9afa5;
+  border-radius: .5rem;
+  line-height: 1.5;
+  box-sizing: border-box;
+}
+.lt-analytics-consent h2 { font-size: 1.15rem; margin: 0 0 .5rem; }
+.lt-analytics-consent button {
+  color: #252525;
+  background: #fff;
+  border: 1px solid #6b4f3f;
+  border-radius: .25rem;
+  padding: .6rem .85rem;
+  margin: .25rem .5rem .25rem 0;
+  font: inherit;
+  cursor: pointer;
+}
+.lt-analytics-consent a { color: #5d4233; text-decoration: underline; }
+.lt-analytics-consent button:focus-visible, .lt-analytics-consent a:focus-visible { outline: 3px solid #245a92; outline-offset: 3px; }
+.lt-analytics-consent [hidden], .lt-analytics-consent[hidden] { display: none !important; }
