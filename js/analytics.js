@@ -2,7 +2,7 @@
    No medir áreas privadas, detalles de terapias ni consultas de chatbot. */
 (function () {
   "use strict";
-  const ID = "G-1JMD9PHP6Q";
+  const ID = "G-NPQH5V28RH";
   const ROOT = "https://4chavos1senor.github.io/lombana-therapy/";
   const KEY = "lt.analytics.consent.v1";
   const DAY = 86400000;
@@ -83,7 +83,8 @@
     // Borrar exclusivamente cookies de esta integración y ruta.
     for (const part of document.cookie.split(";")) {
       const name = part.split("=")[0].trim();
-      if (/^ltu4_ga(?:_1JMD9PHP6Q)?$/.test(name)) {
+      // Eliminar también la cookie de la integración anterior al retirar permiso.
+      if (/^ltu4_ga(?:_NPQH5V28RH|_1JMD9PHP6Q)?$/.test(name)) {
         for (const domain of ["","; Domain="+window.location.hostname]) document.cookie = name+"=; Max-Age=0; Path=/lombana-therapy/; Secure; SameSite=Lax"+domain;
       }
     }
