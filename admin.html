@@ -755,6 +755,33 @@
 
     </section>
 
+      <section id="lt-visitas-panel" class="section" aria-labelledby="lt-visitas-titulo" hidden>
+      <h2 id="lt-visitas-titulo">Estadísticas de visitas</h2>
+      <p>Conteo agregado de vistas públicas y clics al catálogo, no visitantes únicos. Puede incluir bots y recargas.</p>
+      <div class="dashboard-grid">
+        <div class="admin-box"><h3>Vistas de páginas</h3><p id="lt-visitas-total">—</p></div>
+        <div class="admin-box"><h3>Clics al catálogo</h3><p id="lt-visitas-clicks">—</p></div>
+      </div>
+      <div class="admin-box">
+        <label for="lt-visitas-periodo">Periodo de consulta</label>
+        <select id="lt-visitas-periodo">
+          <option value="14">Últimos 14 días</option>
+          <option value="30">Últimos 30 días</option>
+          <option value="90">Últimos 90 días</option>
+          <option value="all">Todo el historial registrado</option>
+        </select>
+        <button type="button" id="lt-visitas-refresh">Actualizar estadísticas</button>
+        <button type="button" id="lt-visitas-export" disabled>Descargar CSV</button>
+        <p id="lt-visitas-status" role="status">Pendiente de consulta.</p>
+        <div style="overflow-x:auto">
+          <table class="admin-table">
+            <caption>Totales diarios registrados (hora de Ciudad de México)</caption>
+            <thead><tr><th scope="col">Fecha</th><th scope="col">Inicio</th><th scope="col">Catálogo</th><th scope="col">Clics al catálogo</th><th scope="col">Vistas totales</th></tr></thead>
+            <tbody id="lt-visitas-tabla"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- ==================================
@@ -776,6 +803,7 @@
   <script src="js/auth.js"></script>
 
   <!-- ADMINISTRACIÓN -->
+  <script src="js/admin-visitas.js"></script>
   <script src="js/admin.js"></script>
   <script src="js/admin-gestion.js"></script>
   <script src="js/verificar-admin-invitaciones.js"></script>
