@@ -1,0 +1,21 @@
+name: API imagenes Edge
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'supabase/functions/imagenes/**'
+      - '.github/workflows/api-imagenes-edge.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - run: deno test supabase/functions/imagenes/index_test.ts
