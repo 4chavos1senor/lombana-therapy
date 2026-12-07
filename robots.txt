@@ -1,0 +1,5 @@
+# Archivo del proyecto. Google consulta robots.txt en la raíz del HOST.
+# En GitHub Pages de proyecto, enviar el sitemap directamente en Search Console.
+User-agent: *
+Allow: /
+Sitemap: https://4chavos1senor.github.io/lombana-therapy/sitemap.xml
