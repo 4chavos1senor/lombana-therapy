@@ -26,3 +26,15 @@ test('páginas operativas y privadas declaran noindex, sin bloquear recursos',()
  }
  assert.doesNotMatch(read('robots.txt'),/^Disallow:\s*\//m);
 });
+
+test('identidad local de portada coincide con la dirección pública',()=>{
+ const html=read('index.html');
+ const data=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+ assert.equal(data['@type'],'LocalBusiness');
+ assert.equal(data.name,'Lombana Therapy');
+ assert.equal(data.url,base);
+ assert.equal(data.address.addressLocality,'Iztapalapa');
+ assert.equal(data.address.postalCode,'09837');
+ assert.ok(html.includes(data.address.streetAddress));
+ assert.match(html,/<title>[^<]*Iztapalapa[^<]*<\/title>/);
+});
