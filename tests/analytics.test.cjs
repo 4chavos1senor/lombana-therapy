@@ -6,7 +6,7 @@ const path=require('node:path');
 const vm=require('node:vm');
 const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
 const root='https://4chavos1senor.github.io/lombana-therapy/';
-const id='G-1JMD9PHP6Q';
+const id='G-NPQH5V28RH';
 const key='lt.analytics.consent.v1';
 const source=read('js/analytics.js');
 function element(tag) {
@@ -41,7 +41,11 @@ test('aceptación carga una etiqueta, sin publicidad ni eventos de formularios',
  assert.equal(c.document.head.children.length,1);
  assert.equal(c.document.head.children[0].src,'https://www.googletagmanager.com/gtag/js?id='+id);
  assert.equal(c.document.head.children[0].referrerPolicy,'no-referrer');
- const cfg=commands(c).find(a=>a[0]==='config')[2];
+ const config=commands(c).find(a=>a[0]==='config');
+ assert.equal(config[1],id);
+ const cfg=config[2];
+ assert.equal(commands(c).find(a=>a[0]==='event')[2].send_to,id);
+ assert.ok(!JSON.stringify(commands(c)).includes('G-1JMD9PHP6Q'));
  assert.equal(cfg.send_page_view,false);
  assert.equal(cfg.allow_google_signals,false);
  assert.equal(cfg.allow_ad_personalization_signals,false);
@@ -91,4 +95,16 @@ test('consentimiento reutiliza los colores de accesibilidad para mantener contra
  const panel=css.match(/\.lt-analytics-consent\s*\{([^}]+)\}/)[1];
  assert.match(panel,/color:\s*var\(--a-text,/);
  assert.match(panel,/background:\s*var\(--a-panel,/);
+});
+
+test('retirar consentimiento elimina cookies del flujo actual y anterior, no las ajenas',async()=>{
+ const c=await setup({choice:'yes'});
+ const writes=[];
+ Object.defineProperty(c.document,'cookie',{get:()=> 'ltu4_ga=base; ltu4_ga_NPQH5V28RH=new; ltu4_ga_1JMD9PHP6Q=old; other=keep',set:v=>writes.push(v)});
+ c.buttons()[1].listeners.click();
+ for(const name of ['ltu4_ga','ltu4_ga_NPQH5V28RH','ltu4_ga_1JMD9PHP6Q']){
+   assert.ok(writes.some(v=>v.startsWith(name+'=; Max-Age=0; Path=/lombana-therapy/')));
+ }
+ assert.ok(writes.every(v=>!v.startsWith('other=')));
+ assert.equal(c.window['ga-disable-'+id],true);
 });
