@@ -15,11 +15,12 @@ function element(tag) {
     appendChild(node){this.children.push(node);},
     addEventListener(event,callback){this.listeners[event]=callback;}};
 }
-async function setup({href=root,choice,session=null,error=null,gpc=false,referrer='',failStorage=false}={}) {
+async function setup({href=root,choice,session=null,error=null,gpc=false,referrer='',failStorage=false,failHistory=false}={}) {
   const storage=new Map(choice?[[key,JSON.stringify({choice,until:Date.now()+100000})]]:[]);
   const document={head:element('head'),body:element('body'),createElement:element,referrer,cookie:''};
   let reloads=0,authChange;
   const window={location:{href,hostname:new URL(href).hostname,reload(){reloads++;}},addEventListener(){}};
+  window.history={state:null,replaceState(_state,_title,next){if(failHistory)throw Error("history");window.location.href=next;}};
   const localStorage={getItem:k=>storage.get(k),setItem(k,v){if(failStorage)throw Error('storage');storage.set(k,v);}};
   const supabaseClient={auth:{getSession:async()=>({data:{session},error}),onAuthStateChange(fn){authChange=fn;}}};
   vm.runInNewContext(source,{URL,window,document,navigator:{globalPrivacyControl:gpc},localStorage,supabaseClient,Date});
@@ -107,4 +108,26 @@ test('retirar consentimiento elimina cookies del flujo actual y anterior, no las
  }
  assert.ok(writes.every(v=>!v.startsWith('other=')));
  assert.equal(c.window['ga-disable-'+id],true);
+});
+
+test('difusión social: elimina identificadores de clic antes de cargar etiqueta, sin relajar otros parámetros',async()=>{
+ const campaign=root+'?utm_source=facebook&utm_medium=social&utm_campaign=validacion_u4';
+ const tagged=campaign+'&fbclid=click-id&igsh=share-id';
+ const c=await setup({href:tagged});
+ assert.equal(c.document.head.children.length,0);
+ assert.equal(c.window.location.href,tagged);
+ c.buttons()[0].listeners.click();
+ assert.equal(c.window.location.href,campaign);
+ assert.equal(c.document.head.children.length,1);
+ assert.equal(commands(c).find(a=>a[0]==='config')[2].campaign_source,'facebook');
+ assert.doesNotMatch(JSON.stringify(commands(c)),/click-id|share-id/);
+ const d=await setup({choice:'yes',href:root+'?igshid=share-id'});
+ assert.equal(d.window.location.href,root);
+ assert.equal(d.document.head.children.length,1);
+ for(const href of [tagged+'&email=privado',root+'?lt_prueba=1&fbclid=x',tagged+'&utm_source=facebook']){
+   const x=await setup({choice:'yes',href});
+   assert.equal(x.document.head.children.length,0);
+ }
+ const blocked=await setup({choice:'yes',href:tagged,failHistory:true});
+ assert.equal(blocked.document.head.children.length,0);
 });
