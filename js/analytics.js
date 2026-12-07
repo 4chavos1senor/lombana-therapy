@@ -18,9 +18,14 @@
   const campaigns = {whatsapp:"referral",facebook:"social",instagram:"social",difusion:"referral"};
   let debug = false;
   let campaign = {};
-  if (url.search) {
-    const p = url.searchParams;
-    if (p.size === 1 && p.get("lt_prueba") === "1") debug = true;
+  // Redes sociales pueden añadir identificadores de clic. Nunca enviarlos a GA4.
+  const cleanUrl = new URL(url.href);
+  const discarded = ["fbclid", "igsh", "igshid"];
+  for (const key of discarded) cleanUrl.searchParams.delete(key);
+  const needsClean = discarded.some(key => url.searchParams.has(key));
+  if (cleanUrl.search) {
+    const p = cleanUrl.searchParams;
+    if (p.size === 1 && p.get("lt_prueba") === "1" && !needsClean) debug = true;
     else if (p.size === 3 && new Set(p.keys()).size === 3 &&
       Object.prototype.hasOwnProperty.call(campaigns,p.get("utm_source")) &&
       p.get("utm_medium") === campaigns[p.get("utm_source")] &&
@@ -59,6 +64,12 @@
   }
   function start() {
     if (!allowed || loaded || refusedHere || read() !== "yes" || navigator.globalPrivacyControl === true) return;
+    // Eliminar los identificadores antes de cargar cualquier etiqueta externa.
+    if (needsClean) {
+      try { window.history.replaceState(window.history.state, "", cleanUrl.href); }
+      catch (_) { return; }
+      if (window.location.href !== cleanUrl.href) return;
+    }
     loaded = true;
     window[disabled] = false;
     window.dataLayer = window.dataLayer || [];
