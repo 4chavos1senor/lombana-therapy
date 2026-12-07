@@ -66,3 +66,22 @@ test('WebP estático opcional, respaldo y prioridad de API',()=>{
   c.prepararImagenOptimizada(i,therapy,960);
   assert.equal(i.src,'https://api.example.test/api/imagenes/masaje-relajante?ancho=960');
 });
+
+test('las tres páginas activan WebP antes del catálogo y existen las variantes',()=>{
+  const c=setup(undefined);
+  vm.runInContext(fs.readFileSync(path.join(__dirname,'../js/imagenes-config.js'),'utf8'),c);
+  const i=img(original);
+  c.prepararImagenOptimizada(i,therapy,640);
+  assert.equal(i.src,'assets/optimized/masaje-relajante-640.webp');
+  for(const page of ['index.html','terapias.html','terapia-detalle.html']){
+    const html=fs.readFileSync(path.join(__dirname,'..',page),'utf8');
+    const config=html.indexOf('src="js/imagenes-config.js"');
+    assert.ok(config>=0 && config<html.indexOf('src="js/terapias.js"'),page);
+  }
+  const catalog=require('../scripts/imagenes-catalogo.json');
+  for(const slug of catalog.slugs)for(const width of catalog.anchos){
+    const b=fs.readFileSync(path.join(__dirname,'../assets/optimized',slug+'-'+width+'.webp'));
+    assert.equal(b.toString('ascii',0,4),'RIFF');
+    assert.equal(b.toString('ascii',8,12),'WEBP');
+  }
+});
