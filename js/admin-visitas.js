@@ -27,7 +27,13 @@ async function cargarEstadisticasVisitas(){
       for(const value of [day,counts.inicio,counts.catalogo,counts.abrir_catalogo]){
         const td=document.createElement("td");td.textContent=String(value);tr.appendChild(td);
       }
-      body.appendChild(tr);views+=counts.inicio+counts.catalogo;opens+=counts.abrir_catalogo;
+      const cell=document.createElement("td");
+      const sum=counts.inicio+counts.catalogo;
+      const meter=document.createElement("meter");
+      meter.min=0;meter.max=Math.max(1,...[...days.values()].map(d=>d.inicio+d.catalogo));meter.value=sum;
+      meter.setAttribute("aria-label","Vistas del "+day+": "+sum);
+      cell.append(meter,document.createTextNode(" "+sum));tr.appendChild(cell);
+      body.appendChild(tr);views+=sum;opens+=counts.abrir_catalogo;
     }
     total.textContent=String(views);clicks.textContent=String(opens);
     status.textContent=data.length?"Totales registrados del "+start+" al "+today+".":"No hay conteos registrados para los últimos 14 días.";
