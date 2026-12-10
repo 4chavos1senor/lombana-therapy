@@ -14,7 +14,7 @@ RUN npm ci --omit=dev
 COPY . .
 
 # ETAPA 2: Entorno de ejecucion ligero
-FROM alpine:3.24
+FROM alpine:3.25
 
 # Actualizar paquetes del sistema operativo
 RUN apk upgrade --no-cache && \
