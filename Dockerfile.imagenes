@@ -1,5 +1,5 @@
 # Optativo: imagen con variantes WebP precompiladas (no requiere Pillow en ejecución).
-FROM alpine:3.24 AS imagenes
+FROM alpine:3.25 AS imagenes
 RUN apk add --no-cache python3 py3-pillow
 WORKDIR /src
 COPY scripts/generar-imagenes.py scripts/imagenes-catalogo.json ./scripts/
@@ -12,7 +12,7 @@ COPY package*.json ./
 RUN npm ci --omit=dev
 COPY . .
 
-FROM alpine:3.24
+FROM alpine:3.25
 RUN apk upgrade --no-cache && apk add --no-cache libstdc++ libatomic ca-certificates
 RUN addgroup -g 1000 node && adduser -D -u 1000 -G node node
 COPY --from=builder /usr/local/bin/node /usr/local/bin/node
